@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCHON - The Urban Register | Immersive Design</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font for English/Western text -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Dark Theme and Luxury Customization */
+        :root {
+            --primary-color: #ffffff; /* White text */
+            --secondary-color: #0d0d0d; /* Deep black background */
+            --header-height: 5.5rem; /* Header height for scroll offset */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            scroll-behavior: smooth;
+        }
+        
+        /* Anchor point for scroll offset fix */
+        #products::before {
+            content: "";
+            display: block;
+            height: var(--header-height); /* Compensate for header height */
+            margin-top: calc( -1 * var(--header-height));
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Home View Card Styles */
+        .product-card {
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.4s ease;
+            cursor: pointer;
+            overflow: hidden;
+            border-radius: 0.75rem;
+            background-color: #1a1a1a;
+            opacity: 0;
+            transform: translateX(100px); /* Initial position for Slide-in Right animation */
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.7);
+        }
+        .product-image {
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover .product-image {
+            transform: scale(1.08);
+        }
+        .shop-button {
+            border: 2px solid var(--primary-color);
+            position: relative;
+            overflow: hidden;
+            transition: color 0.4s;
+            z-index: 10;
+        }
+        .shop-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--primary-color);
+            transform: translateX(-100%);
+            transition: transform 0.4s ease-out;
+            z-index: -1;
+        }
+        .shop-button:hover::before {
+            transform: translateX(0);
+        }
+        .shop-button:hover {
+            color: var(--secondary-color);
+        }
+
+        /* Luxury Fade-in Right Animation (Intersection Observer Triggered) */
+        @keyframes fadeInRightLux {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .animate-product-1 { animation: fadeInRightLux 1.0s ease-out 0.3s forwards; }
+        .animate-product-2 { animation: fadeInRightLux 1.0s ease-out 0.6s forwards; }
+        .animate-product-3 { animation: fadeInRightLux 1.0s ease-out 0.9s forwards; }
+        .animate-product-4 { animation: fadeInRightLux 1.0s ease-out 1.2s forwards; }
+
+        /* Luxury Buy Button Style */
+        .buy-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .buy-button:hover {
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        .buy-button:active {
+             transform: translateY(0);
+        }
+        
+        /* View Switching Transitions */
+        .view-transition {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .hidden-view {
+            opacity: 0;
+            transform: translateY(20px);
+            position: absolute;
+            width: 100%;
+            pointer-events: none;
+        }
+        .active-view {
+            opacity: 1;
+            transform: translateY(0);
+            position: relative;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 1. Navigation Header - Shared -->
+    <header class="py-5 px-6 md:px-16 sticky top-0 z-30 bg-black/70 backdrop-blur-md h-22">
+        <div class="flex justify-between items-center max-w-7xl mx-auto">
+            <!-- Logo - Returns to Home View -->
+            <div class="text-3xl font-extrabold tracking-widest text-white cursor-pointer" onclick="showView('homeView')">ARCHON</div>
+
+            <!-- Navigation Menu -->
+            <nav class="hidden md:flex space-x-8 text-base font-medium">
+                <a href="#" class="hover:text-gray-400 transition duration-200 uppercase">New Arrivals</a>
+                <a href="#" class="hover:text-gray-400 transition duration-200 uppercase">Apparel</a>
+                <a href="#" class="hover:text-gray-400 transition duration-200 uppercase">Accessories</a>
+                <a href="#products" id="navCollectionBtn" class="hover:text-gray-400 transition duration-200 uppercase">Collection</a>
+                <a href="#" class="hover:text-gray-400 transition duration-200 uppercase">Lookbook</a>
+            </nav>
+
+            <!-- Search Icon -->
+            <div class="cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-white">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. Home View Content -->
+    <main id="homeView" class="view-transition active-view">
+        <!-- Hero Section -->
+        <section id="hero" class="relative min-h-screen overflow-hidden flex items-end md:items-center justify-start py-20">
+            <!-- Main Background Image -->
+            <div class="absolute inset-0 z-0">
+                <img 
+                    src="https://i.ibb.co/9kbt7Zw4/IMG.png" 
+                    alt="Man wearing a black leather jacket sits on a silver sports car against a dark city background" 
+                    class="w-full h-full object-cover transition duration-1000 ease-in-out" 
+                    onerror="this.style.display='none'; this.closest('div').style.backgroundColor='#1a1a1a'; this.closest('div').innerHTML='<div class=\'flex items-center justify-center h-full text-white/50\'>Error loading main image.</div>';"
+                >
+                <!-- Gradient Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-r from-black/20 via-black/40 to-black/70"></div>
+            </div>
+
+            <!-- Text Content and Call to Action -->
+            <div class="relative z-10 p-6 md:p-16 lg:p-24 max-w-4xl text-left">
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-black text-white mb-6 leading-tight tracking-tighter">
+                    THE URBAN CHRONICLES
+                </h1>
+                <p class="text-xl md:text-3xl text-gray-300 mb-10 font-light">
+                    New drops. Engineered for the modern explorer.
+                </p>
+                <!-- Smooth Scroll Button -->
+                <a href="#products" id="shopCollectionBtn" class="shop-button px-10 py-4 inline-block text-white font-bold uppercase tracking-widest rounded-sm text-lg shadow-2xl">
+                    Shop The Collection
+                </a>
+            </div>
+        </section>
+
+        <!-- Products Section (LIMITED DROPS) - With Sequential Horizontal Slide-in -->
+        <section id="products" class="py-20 md:py-32 px-6 md:px-16 bg-black">
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-16 text-center uppercase tracking-widest text-white">
+                LIMITED DROPS
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+                <!-- Product 1: White Sneaker -->
+                <div class="product-card product-item animate-product-1 shadow-xl" data-product-id="zenith_v1" onclick="showProduct('zenith_v1')">
+                    <div class="p-6 bg-white relative">
+                        <img 
+                            src="https://i.ibb.co/G4mcL3pN/Gemini-Generated-Image-suk6wrsuk6wrsuk6.png" 
+                            alt="Luxury White Sneaker" 
+                            class="product-image w-full h-auto object-cover aspect-square"
+                            onerror="this.src='https://placehold.co/400x400/1a1a1a/ffffff?text=ZENITH+V1';"
+                        >
+                    </div>
+                    <div class="p-4 text-center">
+                        <h3 class="text-xl font-bold text-white uppercase">ZENITH V1</h3>
+                        <p class="text-gray-400 text-sm mb-2">Genuine Leather</p>
+                        <p class="text-white text-2xl font-black mt-2">79.99$</p>
+                    </div>
+                </div>
+
+                <!-- Product 2: Black Leather Jacket -->
+                <div class="product-card product-item animate-product-2 shadow-xl" data-product-id="chronicler" onclick="showProduct('chronicler')">
+                    <div class="p-6 bg-white relative">
+                        <img 
+                            src="https://i.ibb.co/d4W9fmNg/Gemini-Generated-Image-7v2klo7v2klo7v2k.png" 
+                            alt="Luxury Black Leather Jacket" 
+                            class="product-image w-full h-auto object-cover aspect-square"
+                            onerror="this.src='https://placehold.co/400x400/1a1a1a/ffffff?text=CHRONICLER';"
+                        >
+                    </div>
+                    <div class="p-4 text-center">
+                        <h3 class="text-xl font-bold text-white uppercase">THE CHRONICLER</h3>
+                        <p class="text-gray-400 text-sm mb-2">Pescara Jacket - Leather</p>
+                        <p class="text-white text-2xl font-black mt-2">149.99$</p>
+                    </div>
+                </div>
+
+                <!-- Product 3: Black Backpack -->
+                <div class="product-card product-item animate-product-3 shadow-xl" data-product-id="backpack_nero" onclick="showProduct('backpack_nero')">
+                    <div class="p-6 bg-white relative">
+                        <img 
+                            src="https://i.ibb.co/zW2nXS5x/Gemini-Generated-Image-ghkwaghkwaghkwag.png" 
+                            alt="Stylish Black Backpack" 
+                            class="product-image w-full h-auto object-cover aspect-square"
+                            onerror="this.src='https://placehold.co/400x400/1a1a1a/ffffff?text=BACKPACK+NERO';"
+                        >
+                    </div>
+                    <div class="p-4 text-center">
+                        <h3 class="text-xl font-bold text-white uppercase">BACKPACK NERO</h3>
+                        <p class="text-gray-400 text-sm mb-2">Water Resistant</p>
+                        <p class="text-white text-2xl font-black mt-2">49.99$</p>
+                    </div>
+                </div>
+
+                <!-- Product 4: Luxury Watch -->
+                <div class="product-card product-item animate-product-4 shadow-xl" data-product-id="chronos_deluxe" onclick="showProduct('chronos_deluxe')">
+                    <div class="p-6 bg-white relative">
+                        <img 
+                            src="https://i.ibb.co/5WDNd3n1/Gemini-Generated-Image-owh5ceowh5ceowh5.png" 
+                            alt="Luxury Sport Watch" 
+                            class="product-image w-full h-auto object-cover aspect-square"
+                            onerror="this.src='https://placehold.co/400x400/1a1a1a/ffffff?text=CHRONOS+DELUXE';"
+                        >
+                    </div>
+                    <div class="p-4 text-center">
+                        <h3 class="text-xl font-bold text-white uppercase">CHRONOS DELUXE</h3>
+                        <p class="text-gray-400 text-sm mb-2">Limited Titanium Edition</p>
+                        <p class="text-white text-2xl font-black mt-2">89.99$</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-black border-t border-gray-800 py-10 px-6 md:px-12 text-center text-gray-500 text-sm">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <p>&copy; 2024 ARCHON. All Rights Reserved.</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="hover:text-white transition duration-200">Privacy</a>
+                    <a href="#" class="hover:text-white transition duration-200">Terms of Use</a>
+                    <a href="#" class="hover:text-white transition duration-200">Contact Us</a>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- 3. Product Detail View - Initially Hidden -->
+    <main id="productView" class="view-transition hidden-view min-h-screen pt-20">
+        <div class="max-w-7xl mx-auto p-6 md:p-10 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+            
+            <!-- Immersive Image Column -->
+            <div class="lg:sticky top-20 h-auto lg:h-[80vh] overflow-hidden bg-white/5 rounded-lg shadow-2xl">
+                <img 
+                    id="productImageDetail"
+                    src="" 
+                    alt="Product Image" 
+                    class="w-full h-full object-cover transition duration-500 hover:scale-[1.03]"
+                >
+            </div>
+
+            <!-- Details and Purchase Column -->
+            <div class="lg:py-10">
+                <p onclick="showView('homeView')" class="text-gray-400 hover:text-white transition duration-200 cursor-pointer mb-6 text-lg font-medium">
+                    &larr; Back to Collection
+                </p>
+
+                <h1 id="productNameDetail" class="text-5xl md:text-6xl font-black text-white mb-4 uppercase"></h1>
+                <p id="productPriceDetail" class="text-4xl font-extrabold text-white mb-8"></p>
+
+                <!-- Product Options -->
+                <div id="productOptions" class="mb-8">
+                    <label class="block text-xl font-medium text-gray-300 mb-4 uppercase">Select Size:</label>
+                    <div class="flex space-x-3" id="sizeOptions">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Luxury Buy Button -->
+                <button id="addToCartBtn" class="buy-button w-full py-5 bg-white text-black text-xl font-black uppercase tracking-widest rounded-lg transition duration-300 mb-10">
+                    Add to Cart
+                </button>
+                
+                <!-- Product Description -->
+                <div class="border-t border-gray-700 pt-8">
+                    <h2 class="text-3xl font-bold text-white mb-4 uppercase">Product Details</h2>
+                    <p id="productDescriptionDetail" class="text-gray-400 leading-relaxed mb-6"></p>
+                    
+                    <ul id="productFeaturesDetail" class="list-disc list-inside text-gray-400 space-y-2 pl-4">
+                        <!-- Filled by JS -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 4. Notification Message -->
+    <div id="notification" class="fixed bottom-5 right-5 z-50 bg-white text-black py-3 px-6 rounded-lg shadow-2xl opacity-0 transition-opacity duration-300 pointer-events-none">
+        <!-- Message content filled by JS -->
+    </div>
+
+    <!-- JavaScript for Smooth Scroll, Reveal, and View Switching -->
+    <script>
+        // Product Database (English Content)
+        const productsDB = {
+            zenith_v1: {
+                name: 'ZENITH V1',
+                price: '79.99$',
+                image: 'https://i.ibb.co/G4mcL3pN/Gemini-Generated-Image-suk6wrsuk6wrsuk6.png',
+                description: 'The ZENITH V1 is the essence of modern engineering and superior comfort. Crafted from high-quality, water-resistant synthetic leather, it offers a luxurious look and outstanding performance in harsh city environments. The Chronos-Sole padded outsole ensures unmatched all-day comfort.',
+                features: ['Materials: Premium Synthetic Leather and durable fabric.', 'Sole: Chronos-Sole technology for absolute comfort.', 'Design: Urban, reflective design.', 'Color: Pure Crystal White.'],
+                options: ['41', '42', '43', '44']
+            },
+            chronicler: {
+                name: 'THE CHRONICLER',
+                price: '149.99$',
+                image: 'https://i.ibb.co/d4W9fmNg/Gemini-Generated-Image-7v2klo7v2klo7v2k.png',
+                description: 'The CHRONICLER Jacket is the essential piece for the modern man. Made from wind-resistant Pescara leather, it offers complete protection and limitless elegance. The Slim-Fit design highlights confidence and strength.',
+                features: ['Materials: Wind-resistant Pescara leather.', 'Closure: Black metallic zipper.', 'Design: Slim-Fit with a high collar.', 'Color: Jet Black.'],
+                options: ['S', 'M', 'L', 'XL']
+            },
+            backpack_nero: {
+                name: 'BACKPACK NERO',
+                price: '49.99$',
+                image: 'https://i.ibb.co/zW2nXS5x/Gemini-Generated-Image-ghkwaghkwaghkwag.png',
+                description: 'The NERO Backpack is designed for multiple daily functions without sacrificing style. It features hidden pockets for electronic storage and complete protection against external elements.',
+                features: ['Materials: Durable and water-resistant polyester fabric.', 'Pockets: Padded 15-inch laptop sleeve.', 'Security: Hidden reflective zipper.', 'Color: Matte Black.'],
+                options: ['One Size']
+            },
+            chronos_deluxe: {
+                name: 'CHRONOS DELUXE',
+                price: '89.99$',
+                image: 'https://i.ibb.co/5WDNd3n1/Gemini-Generated-Image-owh5ceowh5ceowh5.png',
+                description: 'The CHRONOS DELUXE watch, a limited titanium edition, is a blend of Swiss precision and urban design. Water-resistant up to 100 meters with an ultra-precise quartz movement.',
+                features: ['Materials: Corrosion-resistant titanium case.', 'Movement: Accurate Japanese Quartz.', 'Resistance: 100m Water Resistance.', 'Strap: High-quality sports rubber.'],
+                options: ['One Size']
+            }
+        };
+
+        // Function to show a simple notification message
+        function showMessage(msg) {
+            const notification = document.getElementById('notification');
+            notification.textContent = msg;
+            notification.classList.add('opacity-100');
+            notification.classList.remove('pointer-events-none');
+            setTimeout(() => {
+                notification.classList.remove('opacity-100');
+                notification.classList.add('pointer-events-none');
+            }, 3000);
+        }
+
+        // Function to switch between views (Home vs. Product)
+        function showView(viewId) {
+            const views = document.querySelectorAll('main.view-transition');
+            views.forEach(view => {
+                if (view.id === viewId) {
+                    view.classList.remove('hidden-view');
+                    view.classList.add('active-view');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    view.classList.remove('active-view');
+                    view.classList.add('hidden-view');
+                }
+            });
+        }
+
+        // Function to display specific product details
+        function showProduct(productId) {
+            const product = productsDB[productId];
+            if (!product) {
+                showMessage('Error: Product not found.');
+                return;
+            }
+
+            // Update content dynamically
+            document.getElementById('productNameDetail').textContent = product.name;
+            document.getElementById('productPriceDetail').textContent = product.price;
+            document.getElementById('productImageDetail').src = product.image;
+            document.getElementById('productImageDetail').alt = product.name;
+            document.getElementById('productDescriptionDetail').textContent = product.description;
+            
+            // Update Add to Cart Button
+            document.getElementById('addToCartBtn').onclick = () => showMessage(`${product.name} added to cart!`);
+
+            // Update Features List
+            const featuresList = document.getElementById('productFeaturesDetail');
+            featuresList.innerHTML = '';
+            product.features.forEach(feature => {
+                const li = document.createElement('li');
+                li.textContent = feature;
+                featuresList.appendChild(li);
+            });
+            
+            // Update Size/Option Buttons
+            const sizeOptionsDiv = document.getElementById('sizeOptions');
+            sizeOptionsDiv.innerHTML = '';
+            product.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = `w-12 h-12 border border-gray-600 rounded-full hover:bg-white hover:text-black transition duration-200 text-lg font-semibold ${index === 0 ? 'bg-white text-black' : ''}`;
+                button.textContent = option;
+                sizeOptionsDiv.appendChild(button);
+            });
+
+            showView('productView');
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const smoothScrollElements = [
+                document.getElementById('shopCollectionBtn'),
+                document.getElementById('navCollectionBtn')
+            ];
+            
+            // 1. Smooth Scroll activation with offset fix
+            smoothScrollElements.forEach(btn => {
+                if (btn) {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const targetId = btn.getAttribute('href');
+                        const targetElement = document.querySelector(targetId);
+                        
+                        if (targetElement) {
+                            targetElement.scrollIntoView({
+                                behavior: 'smooth'
+                            });
+                        }
+                    });
+                }
+            });
+
+            // 2. Intersection Observer for Slide-in Right animation
+            const productCards = document.querySelectorAll('.product-item');
+            
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const card = entry.target;
+                        const index = Array.from(productCards).indexOf(card) + 1;
+                        card.classList.add(`animate-product-${index}`);
+                        observer.unobserve(card);
+                    }
+                });
+            }, {
+                threshold: 0.1 
+            });
+
+            productCards.forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
